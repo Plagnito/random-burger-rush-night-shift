@@ -75,7 +75,7 @@
   }
 
   function recipeById(id) { return RECIPES.find((recipe) => recipe.id === id); }
-  function ingredientById(id) { return INGREDIENTS.find((ingredient) => ingredient.id === id); }
+  function ingredientById(id) { return INGREDIENTS.find((ingredient) => ingredient.id === id) || { id, label: 'Burnt patty', short: 'burnt patty', emoji: '●', className: 'patty' }; }
   function selectedOrder() { return state.orders.find((order) => order.id === state.selectedId && order.status === 'active'); }
   function activeOrders() { return state.orders.filter((order) => order.status === 'active'); }
 
@@ -214,9 +214,8 @@
     const order = selectedOrder();
     if (!order) { notify('Select a ticket before collecting a patty.'); return; }
     if (order.stack.length >= state.stackLimit) { notify('Your selected burger has no room for another layer.'); return; }
-    order.stack.push('patty');
-    if (slot.status === 'burnt') { notify('That patty is burnt. It will count as the wrong layer.', 'bad'); log('A patty went from cooked to charcoal.', 'bad'); }
-    else { notify('Patty collected. Nice timing.', 'good'); playSound('collect'); }
+    if (slot.status === 'burnt') { order.stack.push('burnt-patty'); notify('That patty is burnt. It will count as the wrong layer.', 'bad'); log('A patty went from cooked to charcoal.', 'bad'); }
+    else { order.stack.push('patty'); notify('Patty collected. Nice timing.', 'good'); playSound('collect'); }
     state.grill[index] = { status: 'empty', elapsed: 0 };
     renderAll();
   }
@@ -283,7 +282,7 @@
   }
 
   function expireOrder(order) {
-    if (order.status !== 'active') return;
+    if (order.status !== 'active' || state.ended) return;
     order.status = 'failed';
     state.failedDay += 1;
     state.totalFailed += 1;
@@ -355,6 +354,7 @@
         if (order.patience <= 0) expireOrder(order);
       }
     });
+    const grillBefore = state.grill.map((slot) => slot.status).join('|');
     state.grill.forEach((slot) => {
       if (slot.status === 'cooking') {
         slot.elapsed += 100;
@@ -362,6 +362,7 @@
         else if (slot.elapsed >= state.cookTime) slot.status = 'cooked';
       }
     });
+    if (grillBefore !== state.grill.map((slot) => slot.status).join('|')) renderGrill();
     if (state.spawnCooldown <= 0 && activeOrders().length < state.maxQueue) {
       spawnOrder();
       state.spawnCooldown = Math.max(2.8, DAY_DATA[state.day - 1].spawn - state.upgrades.length * .18);
