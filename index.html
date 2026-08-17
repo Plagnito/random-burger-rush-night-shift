@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Burger Rush: Night Shift</title>
+    <meta name="description" content="Prepare burgers at impossible speed, keep the queue happy, and survive five nights behind the grill.">
+    <meta property="og:title" content="Burger Rush: Night Shift">
+    <meta property="og:description" content="A big diner kitchen game about tickets, timing, combos, upgrades, and burgers assembled under pressure.">
+    <meta name="theme-color" content="#f36f45">
+    <meta name="robots" content="noindex">
+    <link rel="canonical" href="./">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍔%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./style.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <main class="diner-shell">
+      <header class="masthead">
+        <div class="diner-logo" aria-hidden="true"><span>BR</span><i></i><b></b></div>
+        <div class="brand-copy">
+          <p class="eyebrow">Bun &amp; Done · All-night burger service</p>
+          <h1>Burger <em>Rush</em></h1>
+          <p class="dek">The queue is hungry. The grill is hot. Your hands are technically insured.</p>
+        </div>
+        <div class="shift-ticket"><span>SHIFT TICKET</span><strong id="shiftLabel">NIGHT 01</strong><small>COUNTER 03 · OPEN</small></div>
+      </header>
+
+      <section class="briefing">
+        <div><p class="eyebrow">Kitchen protocol / memorise this</p><h2>Build the ticket. Beat the clock.</h2><p>Click a ticket, add ingredients in the exact stack order, cook patties before they burn, then send the burger across the pass. Survive five nights, unlock station upgrades, and protect your combo.</p></div>
+        <div class="neon-stamp">FAST<br>FOOD<br>FEELINGS</div>
+        <div class="briefing-note"><span>HOUSE RULE</span><p>Every customer thinks their order is the important one.</p></div>
+      </section>
+
+      <section class="dashboard" aria-label="Burger Rush game">
+        <section class="orders-panel panel">
+          <div class="panel-heading"><div><p class="eyebrow">Front counter</p><h2>Live tickets <b id="ticketCount">0 / 5</b></h2></div><span class="status-dot"><i></i> TAKING ORDERS</span></div>
+          <div class="orders" id="orders" aria-live="polite"></div>
+          <div class="queue-footer"><span id="queueMessage">No ticket is safe forever.</span><span><kbd>CLICK</kbd> select ticket</span></div>
+        </section>
+
+        <section class="kitchen-panel panel">
+          <div class="panel-heading kitchen-heading"><div><p class="eyebrow">Production line</p><h2>Assembly bench</h2></div><div class="service-lights"><i class="lit"></i><i class="lit"></i><i></i><span id="serviceStatus">READY</span></div></div>
+          <div class="current-ticket" id="currentTicket"><span>SELECT A TICKET</span><strong id="currentTicketTitle">Choose a hungry customer from the queue.</strong><small id="nextIngredient">The correct stack order will appear here.</small></div>
+          <div class="stack-zone"><div class="subheading"><span>YOUR BURGER</span><small id="stackCounter">0 / 8 layers</small></div><div class="burger-stack" id="burgerStack"><div class="empty-stack">The paper is waiting for something beautiful.</div></div><div class="stack-actions"><button class="small-button" id="undoLayer" type="button">Undo last layer</button><button class="small-button" id="clearStack" type="button">Clear burger</button></div></div>
+          <div class="ingredient-zone"><div class="subheading"><span>INGREDIENT RAIL</span><small>Tap to add / grill</small></div><div class="ingredient-grid" id="ingredientGrid"></div></div>
+          <div class="grill-zone"><div class="subheading"><span>THE GRIDDLE</span><small id="grillHint">Patty timing is everything.</small></div><div class="grill-slots" id="grillSlots"></div></div>
+          <div class="pass-actions"><button class="serve-button" id="serve" type="button" disabled><span>Send to customer</span><b>→</b></button><button class="sound-button" id="soundToggle" type="button" aria-pressed="true">♫ SOUND ON</button></div>
+        </section>
+
+        <aside class="manager-panel panel">
+          <div class="panel-heading"><div><p class="eyebrow">Manager console</p><h2>Night <b id="dayNumber">1</b><small> / 5</small></h2></div><div class="manager-seal">BR<br><span>24</span></div></div>
+          <div class="top-stats"><div><span>SCORE</span><strong id="score">00000</strong></div><div><span>CASH</span><strong id="cash">$0</strong></div><div><span>REP</span><strong id="reputation">♥♥♥</strong></div></div>
+          <div class="clock-card"><div class="clock-row"><span>NIGHT CLOCK</span><strong id="clock">01:00</strong></div><div class="clock-track"><i id="clockBar"></i></div><p id="dayModifier">Opening shift. Learn the line.</p></div>
+          <div class="goal-card"><div class="goal-row"><span>TONIGHT'S TARGET</span><strong id="dailyGoal">0 / 4</strong></div><h3 id="goalTitle">Keep the counter moving.</h3><p id="goalCopy">Serve enough guests to earn the next upgrade.</p><div class="goal-track"><i id="goalBar"></i></div></div>
+          <div class="combo-card"><span>CURRENT COMBO</span><strong id="combo">×0</strong><small id="comboHint">Fast service builds a tip multiplier.</small></div>
+          <div class="station-upgrades"><div class="subheading"><span>STATION UPGRADES</span><small id="upgradeSummary">none yet</small></div><div id="upgradeBadges" class="upgrade-badges"><span>Start serving to earn improvements.</span></div></div>
+          <div class="kitchen-log"><div class="subheading"><span>KITCHEN LOG</span><button id="clearLog" type="button">clear</button></div><div id="kitchenLog" class="log-list" aria-live="polite"></div></div>
+        </aside>
+      </section>
+
+      <footer class="footer-note"><span>BR / BUN &amp; DONE DINER / OPEN LATE</span><span>Hamburgers are temporary. A good combo is forever.</span></footer>
+    </main>
+
+    <div class="modal" id="startModal">
+      <div class="modal-card start-card" role="dialog" aria-modal="true" aria-labelledby="startTitle"><div class="modal-logo">🍔</div><p class="eyebrow">Bun &amp; Done presents</p><h2 id="startTitle">Burger Rush</h2><p>Five nights. One tiny kitchen. An unreasonable number of custom burgers. Keep the queue alive and spend your cash on upgrades between shifts.</p><div class="control-hints"><span><kbd>1–8</kbd> ingredient rail</span><span><kbd>SPACE</kbd> send ticket</span></div><button class="primary-button" id="startGame" type="button">Open the kitchen</button></div>
+    </div>
+
+    <div class="modal" id="upgradeModal" hidden>
+      <div class="modal-card upgrade-card" role="dialog" aria-modal="true" aria-labelledby="upgradeTitle"><div class="modal-topline"><span class="eyebrow">Night complete</span><span id="nightReport">+0 burgers / +$0</span></div><h2 id="upgradeTitle">The rush is over. Improve the station.</h2><p id="upgradeCopy">Choose one permanent improvement before the next night starts.</p><div class="upgrade-choices" id="upgradeChoices"></div></div>
+    </div>
+
+    <div class="modal" id="resultModal" hidden>
+      <div class="modal-card result-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="modal-logo">★</div><p class="eyebrow" id="resultKicker">Shift report</p><h2 id="resultTitle">The diner survived.</h2><p id="resultCopy"></p><div class="final-report"><div><span>NIGHTS</span><strong id="finalNights">0 / 5</strong></div><div><span>SCORE</span><strong id="finalScore">00000</strong></div><div><span>BURGERS</span><strong id="finalBurgers">0</strong></div></div><button class="primary-button" id="restart" type="button">Open another diner</button></div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
